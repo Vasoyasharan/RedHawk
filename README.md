@@ -6,6 +6,13 @@ It chains together popular open-source tools into a **streamlined recon workflow
 
 ⚠️ **Note:** RedHawk is currently under **active development & maintenance**.  
 
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10+-blue.svg?logo=python">
+  <img src="https://img.shields.io/badge/Maintained-Yes-brightgreen.svg">
+  <img src="https://img.shields.io/badge/License-MIT-orange.svg">
+  <img src="https://img.shields.io/badge/PRs-Welcome-blueviolet.svg">
+</p>
+
 ---
 
 ## ✨ Features  
@@ -37,7 +44,8 @@ Run RedHawk against a target domain:
 ```bash
 python3 main.py -d example.com
 ```
-Reports will be saved in the reports/ directory.
+- Reports → stored in reports/
+- Raw results → stored in results/
 
 ---
 ## 📂 Project Structure
@@ -77,7 +85,12 @@ The developer is not responsible for any misuse of this tool.
 ---
 ## 🤝 Contributing
 
-Contributions, issues, and feature requests are welcome!
-Feel free to open an issue or submit a pull request.
+- Fork the repo
+- Create a feature branch
+- Submit a PR 🚀
 
 ---
+## 📜 License
+
+Licensed under the MIT License – see [LICENSE](/LICENSE)
+ for details.
