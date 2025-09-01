@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RedHawk Report - {{ data.domain }}</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="animations.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
+</head>
+<body>
+  <!-- Animated Background -->
+  <div class="particles" id="particles-js"></div>
+  
+  <!-- Floating Navigation -->
+  <nav class="floating-nav">
+    <ul>
+      <li><a href="#overview"><i class="fas fa-search"></i></a></li>
+      <li><a href="#subdomains"><i class="fas fa-sitemap"></i></a></li>
+      <li><a href="#vulnerabilities"><i class="fas fa-shield-alt"></i></a></li>
+      <li><a href="#footer"><i class="fas fa-info-circle"></i></a></li>
+    </ul>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="container">
+    <!-- Hero Section -->
+    <header class="hero" id="overview">
+      <div class="hero-content">
+        <div class="tag">Security Report</div>
+        <h1 class="hero-title">
+          <span class="text-gradient">RedHawk</span> Recon Report
+        </h1>
+        <p class="hero-subtitle">Comprehensive security assessment for</p>
+        <div class="domain-display">
+          <span class="domain-name">{{ data.domain }}</span>
+          <div class="scan-status">
+            <span class="status-badge completed">Completed</span>
+            <span class="scan-date">{{ data.current_date }}</span>
+          </div>
+        </div>
+        <div class="hero-cta">
+          <a href="#subdomains" class="btn btn-primary scroll-link">
+            <i class="fas fa-arrow-down"></i> View Report
+          </a>
+        </div>
+      </div>
+      <div class="hero-illustration">
+        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMzIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBkPSJNMzUyIDMyMEwxNDQgMTkybDIwOC0xMjh2MjU2eiIvPjwvc3ZnPg==" alt="Security Shield" class="shield-icon">
+      </div>
+    </header>
+
+    <!-- Summary Cards -->
+    <section class="summary-grid">
+      <div class="summary-card card-1">
+        <div class="summary-icon">
+          <i class="fas fa-sitemap"></i>
+        </div>
+        <h3>Subdomains</h3>
+        <div class="summary-value">{{ data.subdomains_count or 'N/A' }}</div>
+      </div>
+      
+      <div class="summary-card card-2">
+        <div class="summary-icon">
+          <i class="fas fa-plug"></i>
+        </div>
+        <h3>Open Ports</h3>
+        <div class="summary-value">{{ data.open_ports_count or 'N/A' }}</div>
+      </div>
+      
+      <div class="summary-card card-3">
+        <div class="summary-icon">
+          <i class="fas fa-bug"></i>
+        </div>
+        <h3>Vulnerabilities</h3>
+        <div class="summary-value">{{ data.vulnerabilities_count or '0' }}</div>
+      </div>
+      
+      <div class="summary-card card-4">
+        <div class="summary-icon">
+          <i class="fas fa-fingerprint"></i>
+        </div>
+        <h3>Technologies</h3>
+        <div class="summary-value">{{ data.technologies_count or 'N/A' }}</div>
+      </div>
+    </section>
+
+    <!-- Subdomains Section -->
+    <section class="report-section" id="subdomains">
+      <div class="section-header">
+        <h2><i class="fas fa-sitemap"></i> Subdomains</h2>
+        <div class="section-actions">
+          <button class="btn btn-copy" data-target="subdomains-content">
+            <i class="fas fa-copy"></i> Copy
+          </button>
+        </div>
+      </div>
+      <div class="section-content" id="subdomains-content">
+        <pre>{{ data.subdomains }}</pre>
+      </div>
+    </section>
+
+    <!-- Port Scan Section -->
+    <section class="report-section">
+      <div class="section-header">
+        <h2><i class="fas fa-network-wired"></i> Port Scan Results</h2>
+      </div>
+      <div class="section-content">
+        <pre>{{ data.portscan }}</pre>
+      </div>
+    </section>
+
+    <!-- Technology Fingerprinting -->
+    <section class="report-section">
+      <div class="section-header">
+        <h2><i class="fas fa-fingerprint"></i> Technology Stack</h2>
+      </div>
+      <div class="section-content">
+        <pre>{{ data.techdetect }}</pre>
+      </div>
+    </section>
+
+    <!-- Vulnerabilities Section -->
+    <section class="report-section" id="vulnerabilities">
+      <div class="section-header">
+        <h2><i class="fas fa-shield-alt"></i> SQL Injection Scan</h2>
+        <div class="section-badge {{ 'badge-danger' if data.sqlscan.vulnerabilities else 'badge-success' }}">
+          {{ data.sqlscan.vulnerabilities|length }} Issues Found
+        </div>
+      </div>
+      
+      <div class="section-content">
+        {% if data.sqlscan.vulnerabilities %}
+        <div class="vulnerability-list">
+          {% for vuln in data.sqlscan.vulnerabilities %}
+          <div class="vulnerability-card">
+            <div class="vulnerability-severity high">
+              <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="vulnerability-content">
+              <h4>{{ vuln.test }}</h4>
+              <div class="vulnerability-details">
+                <div class="detail">
+                  <span class="detail-label">Type:</span>
+                  <span class="detail-value">{{ vuln.type }}</span>
+                </div>
+                <div class="detail">
+                  <span class="detail-label">Parameter:</span>
+                  <span class="detail-value">{{ vuln.parameter or 'N/A' }}</span>
+                </div>
+                <div class="detail">
+                  <span class="detail-label">Payload:</span>
+                  <code class="detail-value">{{ vuln.payload or 'N/A' }}</code>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-vulnerabilities">
+          <i class="fas fa-check-circle"></i>
+          <h4>No SQL injection vulnerabilities detected</h4>
+          <p>The target appears to be secure against basic SQL injection attempts.</p>
+        </div>
+        {% endif %}
+
+        <div class="scan-summary">
+          <h3 class="summary-title">Scan Summary</h3>
+          <div class="summary-grid">
+            {% for test, result in data.sqlscan.stats.items() %}
+            <div class="summary-item">
+              <div class="metric-label">{{ test|capitalize }}</div>
+              <div class="metric-value">{{ result.execution_time }}s</div>
+              <div class="metric-status {{ 'status-failed' if result.exit_code != 0 else 'status-success' }}">
+                {% if result.status == 'timeout' %}Timeout{% endif %}
+                {% if result.exit_code != 0 %}Failed{% else %}Success{% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="summary-footer">
+            <div class="footer-item">
+              <span>Total Tests</span>
+              <strong>{{ data.sqlscan.summary.total_tests }}</strong>
+            </div>
+            <div class="footer-item">
+              <span>Successful</span>
+              <strong>{{ data.sqlscan.summary.successful_tests }}</strong>
+            </div>
+            <div class="footer-item">
+              <span>Duration</span>
+              <strong>{{ data.sqlscan.duration }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHOIS & Shodan Sections -->
+    <div class="dual-section">
+      <section class="report-section half-section">
+        <div class="section-header">
+          <h2><i class="fas fa-globe"></i> WHOIS Information</h2>
+        </div>
+        <div class="section-content">
+          <pre>{{ data.whois }}</pre>
+        </div>
+      </section>
+
+      <section class="report-section half-section">
+        <div class="section-header">
+          <h2><i class="fas fa-search"></i> Shodan Lookup</h2>
+        </div>
+        <div class="section-content">
+          <pre>{{ data.shodan }}</pre>
+        </div>
+      </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="report-footer" id="footer">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <div class="logo">RedHawk</div>
+          <div class="tagline">Advanced Security Reconnaissance Tool</div>
+        </div>
+        
+        <div class="footer-meta">
+          <div class="meta-item">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Report Generated: {{ data.current_date }}</span>
+          </div>
+          <div class="meta-item">
+            <i class="fas fa-clock"></i>
+            <span>Scan Duration: {{ data.scan_duration or 'N/A' }}</span>
+          </div>
+          <div class="meta-item">
+            <i class="fas fa-code-branch"></i>
+            <span>Version: 2.0</span>
+          </div>
+        </div>
+        
+        <div class="footer-social">
+          <a href="https://github.com/Vasoyasharan" target="_blank" class="social-link">
+            <i class="fab fa-github"></i>
+          </a>
+          <a href="https://linkedin.com/in/Vasoyasharan" target="_blank" class="social-link">
+            <i class="fab fa-linkedin"></i>
+          </a>
+          <a href="mailto:your@email.com" class="social-link">
+            <i class="fas fa-envelope"></i>
+          </a>
+        </div>
+        
+        <div class="footer-copyright">
+          &copy; {{ data.current_date[:4] }} RedHawk Security Tool. Created by Sharan.
+        </div>
+      </div>
+      
+      <div class="footer-illustration">
+        <div class="cyber-orb"></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+  <script src="scroll-effects.js"></script>
+  <script>
+    // Initialize particles.js
+    document.addEventListener('DOMContentLoaded', function() {
+      if (document.getElementById('particles-js')) {
+        particlesJS('particles-js', {
+          "particles": {
+            "number": { "value": 80, "density": { "enable": true, "value_area": 800 } },
+            "color": { "value": "#ffffff" },
+            "shape": { "type": "circle" },
+            "opacity": { "value": 0.3, "random": true },
+            "size": { "value": 3, "random": true },
+            "line_linked": { "enable": true, "distance": 150, "color": "#ffffff", "opacity": 0.2, "width": 1 },
+            "move": { "enable": true, "speed": 2, "direction": "none", "random": true, "straight": false, "out_mode": "out" }
+          },
+          "interactivity": {
+            "detect_on": "canvas",
+            "events": {
+              "onhover": { "enable": true, "mode": "repulse" },
+              "onclick": { "enable": true, "mode": "push" }
+            }
+          }
+        });
+      }
+      
+      // Copy button functionality
+      document.querySelectorAll('.btn-copy').forEach(button => {
+        button.addEventListener('click', function() {
+          const targetId = this.getAttribute('data-target');
+          const content = document.getElementById(targetId).innerText;
+          navigator.clipboard.writeText(content).then(() => {
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            setTimeout(() => {
+              this.innerHTML = originalText;
+            }, 2000);
+          });
+        });
+      });
+    });
+  </script>
+</body>
+</html>
